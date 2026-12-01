@@ -1,0 +1,16 @@
+# Example headless DeepSeek Harness Cordis patch for Command Code.
+# Set COMMAND_CODE_API_KEY (or CMD_API_KEY) in the host environment before starting DSH.
+commandcode:
+  _package: dsh-commandcode
+  enabled: true
+  # Set to true to also register the dedicated `dsh-commandcode-free` route (:free models, 1,000 req/day).
+  freeEnabled: true
+  # Set to true to enforce Zero Data Retention (`x-cmd-zdr: 1`).
+  zdrEnabled: false
+  apiKeyEnv: COMMAND_CODE_API_KEY
+  plan: goat
+  autoSwitch: false
+  baseURL: https://api.commandcode.ai/provider/v1
+  freeBaseURL: https://api.commandcode.ai/provider/v1
+  refreshMinutes: 60
+  streamIdleTimeoutMs: 120000

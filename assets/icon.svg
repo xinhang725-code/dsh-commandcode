@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="512" height="512">
+  <!--
+    Package icon (package.json "icon"). The Host paints it as an image inside its
+    own frame (30px in plugin rows, 36px in cards), so nothing here can inherit
+    theme colours and the 24-unit CC_ROW_GEOMETRY canvas fills the 36-unit box
+    (scale 1.5) rather than adding extra inner padding.
+    Palette after the Host's built-in plugin artwork: the terminal frame and chevron
+    share one blue-indigo gradient, the command cursor bar runs emerald to teal.
+    tests/icon.client.spec.tsx pins this file to that geometry and palette.
+  -->
+  <defs>
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="18" y1="4.5" x2="18" y2="31.5">
+      <stop stop-color="#69B9FF"/>
+      <stop offset="1" stop-color="#324DE2"/>
+    </linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="18" y1="4.5" x2="18" y2="31.5">
+      <stop stop-color="#45E7A4"/>
+      <stop offset="1" stop-color="#05909D"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 0) scale(1.5)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="url(#a)">
+      <rect x="2.75" y="4" width="18.5" height="16" rx="4" stroke-width="2.1"/>
+      <path d="M7.25 9.25L10.75 12l-3.5 2.75" stroke-width="2.1"/>
+    </g>
+    <g stroke="url(#b)">
+      <path d="M12.75 14.75h4.25" stroke-width="2.3"/>
+    </g>
+  </g>
+</svg>

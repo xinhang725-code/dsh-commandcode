@@ -1,0 +1,342 @@
+/* Native Host tokens or the independent Classic palette, selected at the root. */
+.root { position: relative; display: inline-flex; min-width: 0; font-family: var(--cc-font); color: var(--cc-text); }
+.trigger { box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%;
+  padding: 6px 10px; border: 1px solid var(--cc-border); border-radius: var(--cc-radius-pill); background: var(--cc-surface);
+  color: var(--cc-text); font: inherit; font-size: 12px; line-height: 1.5; white-space: nowrap; cursor: pointer; }
+.trigger:hover, .trigger:focus-visible { border-color: color-mix(in srgb, var(--cc-accent) 65%, var(--cc-border)); background: var(--cc-surface-2); }
+.trigger.plain { padding: 4px 6px; border-color: transparent; background: transparent; color: inherit; }
+.trigger.plain:hover, .trigger.plain:focus-visible { background: color-mix(in srgb, var(--cc-accent) 7%, transparent); }
+.trigger[data-pill-style='fill'] { position: relative; overflow: hidden; }
+.trigger[data-pill-style='fill'].plain { padding: 5px 8px; }
+.trigger[data-pill-style='bars'] { padding: 5px 10px; }
+.trigger[data-pill-style='bars'].plain { padding: 4px 7px; }
+.trigger:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 2px; }
+.pillStatus { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--cc-success); }
+.pillStatus[data-warning] { background: var(--cc-warning); }
+.reading { flex: none; min-width: 0; font-family: var(--cc-number-font); font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.unit { color: var(--cc-muted); }
+.sep { color: var(--cc-muted); }
+.stale, .fallback { color: var(--cc-warning); font-size: 11px; }
+.monthAlert { flex: none; font-family: var(--cc-number-font); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.monthAlert[data-level='high'] { color: var(--cc-warning); }
+.monthAlert[data-level='limited'] { color: var(--cc-danger); }
+.account { flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cc-muted); }
+.limitMark { margin-left: 2px; font-weight: 600; color: var(--cc-danger); }
+
+/* Ring variants (concentric dual ring and minimal dual rings). */
+.ring { display: block; flex: none; transform: rotate(-90deg); }
+.ringTrack { fill: none; stroke: var(--cc-track); }
+.ringArc { fill: none; stroke-linecap: round; transition: stroke-dashoffset .25s ease, stroke .18s ease; }
+.ringArc[data-role='rolling'] { stroke: var(--cc-accent); }
+.ringArc[data-role='weekly'] { stroke: var(--cc-success); }
+.ringArc[data-level='high'] { stroke: var(--cc-warning); }
+.ringArc[data-level='limited'] { stroke: var(--cc-danger); }
+.ringsGroup { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ringItem { display: inline-flex; align-items: center; gap: 4px; }
+.valTone[data-level='high'] { color: var(--cc-warning); }
+.valTone[data-level='limited'] { color: var(--cc-danger); }
+
+/* Liquid-fill pill variant. */
+.fillTrack { position: absolute; inset: 0; pointer-events: none; }
+.fillBar { display: block; height: 100%; --fill-tone: var(--cc-accent);
+  background: color-mix(in srgb, var(--fill-tone) 18%, transparent); transition: width .25s ease, background-color .18s ease; }
+.fillBottom { position: absolute; left: 0; bottom: 0; height: 2px; --fill-tone: var(--cc-success);
+  background: var(--fill-tone); pointer-events: none; transition: width .25s ease, background-color .18s ease; }
+.fillBar[data-level='high'], .fillBottom[data-level='high'] { --fill-tone: var(--cc-warning); }
+.fillBar[data-level='limited'], .fillBottom[data-level='limited'] { --fill-tone: var(--cc-danger); }
+.fillContent { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
+
+/* Dual mini-bars variant. */
+.barsGroup { flex: none; display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.barItem { display: inline-flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 48px; }
+.barItem[data-kind='weekly'] { min-width: 38px; }
+.barMeta { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 11px; line-height: 1.05; }
+.barVal { font-family: var(--cc-number-font); font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.miniProgress { display: block; width: 100%; min-width: 0; height: 3px; appearance: none; border: 0 solid; border-radius: 99px;
+  overflow: clip; background: var(--cc-track); }
+.miniProgress::-webkit-progress-bar { background: transparent; border-radius: 99px; }
+.miniProgress::-webkit-progress-value { background: var(--cc-progress, var(--cc-accent)); border-radius: 99px; }
+.miniProgress::-moz-progress-bar { background: var(--cc-progress, var(--cc-accent)); border-radius: 99px; }
+.miniProgress.progressWeekly { --cc-progress: var(--cc-success); }
+.miniProgress.high { --cc-progress: var(--cc-warning); }
+.miniProgress.limited { --cc-progress: var(--cc-danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ringArc, .fillBar, .fillBottom { transition: none; }
+}
+@media (forced-colors: active) {
+  .ring { forced-color-adjust: none; }
+  .ringTrack { stroke: CanvasText; opacity: .25; }
+  .ringArc { stroke: Highlight; }
+}
+
+/* Preserve the readings and account identity as the composer narrows. */
+@container (max-width: 460px) {
+  .stale, .fallback { display: none; }
+  .reading[data-stale]::after, .ringsGroup[data-stale]::after, .barsGroup[data-stale]::after { content: '*'; }
+  .trigger[data-fallback]::after { content: ' ↳'; color: var(--cc-warning); }
+}
+@container (max-width: 360px) {
+  .unit { display: none; }
+  .barItem, .barItem[data-kind='weekly'] { min-width: 34px; }
+}
+
+/* The popover keeps its own line-height so the Host's inherited 24px rhythm cannot
+   stretch single-line rows; every text block below declares its own line box. */
+.panel { position: absolute; bottom: calc(100% + 9px); right: 0; z-index: 100; box-sizing: border-box;
+  display: flex; flex-direction: column; width: 352px; max-width: calc(100vw - 48px); max-height: 72vh;
+  border: 1px solid var(--cc-border); border-radius: var(--cc-radius-popover); color: var(--cc-text); font-size: 12px;
+  /* Subpixel antialiasing, as on .page: the Host body is grayscale-only, which softens small text on 1x displays. */
+  -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto;
+  line-height: 1.45; box-shadow: var(--cc-shadow); isolation: isolate; }
+/* The panel takes focus only when no action inside can: keep the ring for that fallback. */
+.panel:focus { outline: none; }
+.panel:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 2px; }
+.material { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--cc-surface); pointer-events: none; }
+.body { display: flex; flex: 1; flex-direction: column; gap: 0; min-height: 0; box-sizing: border-box;
+  padding: 10px 16px 14px; overflow-y: auto; overscroll-behavior: contain; --scrollbar-thumb: var(--cc-border-strong); --scrollbar-track: transparent; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+.body:hover { --scrollbar-thumb: var(--cc-muted); }
+.panelHead { flex: none; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0;
+  color: var(--cc-text); }
+.panelHead strong { font-family: var(--cc-display-font); font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 21px; color: var(--cc-text); }
+.back { display: grid; place-items: center; width: 24px; height: 26px; margin-left: -5px; padding: 0; border: 0; border-radius: var(--cc-radius-small); background: none; color: var(--cc-muted); cursor: pointer; }
+.back:hover { color: var(--cc-text); background: var(--cc-surface-2); }
+.icon { flex: none; width: 14px; height: 14px; }
+.tick { flex: none; width: 14px; height: 14px; color: var(--cc-accent); }
+
+/* The reading header carries the active account as its single drill-down entry. */
+.accChip { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; max-width: 100%; min-width: 0;
+  padding: 4px 7px; border: 0; border-radius: var(--cc-radius-small); background: none; color: var(--cc-muted);
+  font-family: var(--cc-font); font-size: 12px; line-height: 17px; text-align: left; cursor: default; }
+button.accChip { cursor: pointer; }
+button.accChip:hover:not(:disabled) { background: var(--cc-surface-2); }
+button.accChip:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: -2px; }
+button.accChip:disabled { opacity: .5; cursor: default; }
+.dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--cc-success); }
+.tag { flex: none; padding: 1px 5px; border-radius: var(--cc-radius-small); background: var(--cc-accent-soft); color: var(--cc-accent); font-size: 11px; line-height: 16px; }
+.accChipName { min-width: 0; max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cc-text); font-weight: 500; }
+.accChip .icon { width: 11px; height: 11px; }
+
+/* Three quota windows: an information line (label · reset · percent) above a full-width bar. */
+.windows { flex: none; display: flex; flex-direction: column; margin-top: 4px; }
+.win { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+.meta { display: flex; align-items: baseline; gap: 8px; min-width: 0; line-height: 17px; }
+.winLabel { flex: none; font-size: 12px; color: var(--cc-muted); }
+.winReset { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right;
+  font-size: 11px; line-height: 15px; color: var(--cc-muted); }
+.winPercent { flex: none; width: 36px; text-align: right; font-family: var(--cc-number-font); font-size: 13px;
+  font-weight: 600; font-variant-numeric: tabular-nums; }
+.win progress { display: block; width: 100%; min-width: 0; height: 6px; appearance: none; border: 0;
+  border-radius: 99px; background: var(--cc-track); }
+.win progress::-webkit-progress-bar { background: transparent; border-radius: 99px; }
+.win progress::-webkit-progress-value { background: var(--cc-progress, var(--cc-accent)); border-radius: 99px; }
+.win progress::-moz-progress-bar { background: var(--cc-progress, var(--cc-accent)); border-radius: 99px; }
+.win progress.high { --cc-progress: var(--cc-warning); }
+.win progress.limited { --cc-progress: var(--cc-danger); }
+.progressRolling, .progressWeekly, .progressMonthly { --cc-progress: var(--cc-accent); }
+.limitedText { font-size: 10px; line-height: 14px; color: var(--cc-danger); }
+
+.modelSection { flex: none; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--cc-border); }
+.modelEstimateRow { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; line-height: 16px; }
+.modelEstimateName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cc-text); }
+.modelEstimateRow[data-active] .modelEstimateName { color: var(--cc-accent); font-weight: 500; }
+.modelEstimatePeak, .modelEstimateOffPeak { flex: none; padding: 0 4px; border-radius: var(--cc-radius-small); font-size: 10px; font-weight: 500; cursor: help; }
+.modelEstimatePeak { background: color-mix(in srgb, var(--cc-warning) 14%, transparent); color: var(--cc-warning); }
+.modelEstimateOffPeak { background: color-mix(in srgb, var(--cc-success) 14%, transparent); color: var(--cc-success); }
+.modelEstimateVal { flex: none; font-family: var(--cc-number-font); font-variant-numeric: tabular-nums; color: var(--cc-muted); }
+.modelBottleneck { margin-top: 3px; font-size: 10.5px; line-height: 1.4; color: var(--cc-muted); text-align: right; }
+
+.actions { flex: none; display: flex; align-items: center; gap: 10px; margin-top: 8px;
+  font-size: 11px; line-height: 17px; color: var(--cc-muted); }
+.actions .hist { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: -4px; padding: 2px 4px;
+  border: 0; border-radius: var(--cc-radius-small); background: none; color: var(--cc-text);
+  font-family: var(--cc-font); font-size: 12px; line-height: 17px; cursor: pointer; }
+.actions .hist .icon { width: 14px; height: 14px; color: var(--cc-accent); }
+.actions .hist:hover, .actions .hist:active { background: var(--cc-surface-2); }
+.actions .hist:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 2px; }
+.actions .updated { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.actions .refresh { flex: none; padding: 2px 4px; border: 0; border-radius: var(--cc-radius-small); background: none;
+  color: var(--cc-accent); font-family: var(--cc-font); font-size: 11px; line-height: 17px; cursor: pointer; }
+.actions .refresh:hover:not(:disabled) { background: var(--cc-surface-2); }
+.actions .refresh:disabled { opacity: .5; cursor: default; }
+.actions .refresh:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 2px; }
+
+/* Account drill-down: the list insets its rounded rows so the corners never touch
+   the header rule or the list dividers, and an opaque tint keeps the edge crisp. */
+.list { flex: none; padding: 6px 0 4px; }
+.divider { height: 1px; background: var(--cc-border); }
+.list .divider { margin: 4px 10px; }
+.option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 11px;
+  border: 0; border-radius: var(--cc-radius-option); background: none; color: var(--cc-text); font: inherit;
+  line-height: 19px; text-align: left; cursor: pointer; }
+.option:hover:not(:disabled):not([data-selected]) { background: var(--cc-surface-2); }
+.option[data-selected] { background: var(--cc-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cc-accent) 22%, transparent); }
+.option[data-selected]:hover { background: var(--cc-accent-soft); }
+.option:disabled { opacity: .5; cursor: default; }
+.option:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: -2px; }
+.optionName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.optionQuota { flex: none; font-family: var(--cc-number-font); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--cc-muted); white-space: nowrap; }
+.optionQuota[data-level='high'] { color: var(--cc-warning); }
+.optionQuota[data-level='limited'] { color: var(--cc-danger); font-weight: 500; }
+.optionQuotaFailed { flex: none; font-size: 10.5px; color: var(--cc-muted); opacity: .75; white-space: nowrap; }
+.option[data-selected] .optionName { font-weight: 500; }
+.hint { margin: 10px 0 4px; color: var(--cc-muted); font-size: 12px; line-height: 18px; }
+.warning { margin: 8px 0; padding: 8px 10px; border-left: 2px solid var(--cc-warning); border-radius: 0 var(--cc-radius-small) var(--cc-radius-small) 0;
+  background: color-mix(in srgb, var(--cc-warning) 7%, transparent); color: var(--cc-text); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.warning p { margin: 4px 0 0; }
+.retry { align-self: flex-start; padding: 4px 8px; margin-bottom: 8px; border: 1px solid var(--cc-border); border-radius: var(--cc-radius-small);
+  background: transparent; color: var(--cc-accent); font: inherit; font-size: 12px; cursor: pointer; }
+.retry:disabled { opacity: .5; cursor: default; }
+.retry:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: -2px; }
+
+/* The account picker opens above the footer card. */
+.sidebarRoot { display: flex; width: 100%; min-width: 0; }
+.sidebarRoot[data-wide='false'] { width: 36px; min-width: 36px; flex: none; }
+.sidebarCard, .sidebarIcon { box-sizing: border-box; border: 1px solid var(--cc-border); background: var(--cc-surface); color: var(--cc-text); font: inherit; }
+.sidebarCard { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 11px; width: 100%; min-width: 0; padding: 14px 12px 6px; border-radius: var(--cc-radius-card); text-align: left; }
+.sidebarHead { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 1px; }
+.sidebarHead > strong { flex: none; font-family: var(--cc-display-font); font-size: 15px; font-weight: var(--cc-display-weight); white-space: nowrap; letter-spacing: var(--cc-display-tracking); }
+.sidebarHeadRight { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; min-width: 0; }
+.sidebarBadge { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 1px 5px; border: 1px solid var(--cc-border); border-radius: var(--cc-radius-small);
+  background: transparent; color: var(--cc-muted); font-size: 11px; line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebarBadgeText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebarPicker { display: inline-flex; min-width: 0; }
+.sidebarPicker .icon { flex: none; width: 11px; height: 11px; }
+.sidebarAccountButton { font-family: inherit; cursor: pointer; }
+.sidebarAccountButton:hover { color: var(--cc-accent); border-color: var(--cc-accent); }
+.sidebarAccountButton:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 2px; }
+.sidebarRefresh { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--cc-radius-small); background: transparent; color: var(--cc-muted); cursor: pointer; }
+.sidebarRefresh:hover:not(:disabled) { color: var(--cc-text); background: var(--cc-surface-2); }
+.sidebarRefresh:disabled { opacity: .45; cursor: default; }
+.sidebarRefresh:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 1px; }
+.sidebarRefresh .icon { width: 12px; height: 12px; }
+/* Proposal A: the account chip gains a main-account tag while following the
+   session main, and splits into picker + return segments once a backup is viewed. */
+.sidebarAccountGroup { display: inline-flex; align-items: stretch; min-width: 0; }
+.sidebarAccountGroup[data-split] { border: 1px solid var(--cc-border); border-radius: var(--cc-radius-small); overflow: hidden; }
+.sidebarAccountGroup[data-split] .sidebarAccountButton { border: 0; border-radius: 0; }
+.sidebarAccountGroup[data-split] .sidebarAccountButton:hover { background: var(--cc-surface-2); color: var(--cc-text); }
+.sidebarAccountGroup[data-split] .sidebarAccountButton:focus-visible { outline-offset: -2px; }
+.sidebarBadgeTag { flex: none; padding: 0 4px; border-radius: 3px; background: var(--cc-accent-soft);
+  color: color-mix(in srgb, var(--cc-text) 80%, var(--cc-muted)); font-size: 9.5px; line-height: 15px; letter-spacing: .02em; }
+.sidebarReturn { flex: none; display: inline-grid; place-items: center; width: 22px; padding: 0;
+  border: 0; border-left: 1px solid var(--cc-border); background: transparent; color: var(--cc-text); cursor: pointer; }
+.sidebarReturn:hover { background: var(--cc-surface-2); color: var(--cc-accent); }
+.sidebarReturn:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: -2px; }
+.sidebarReturn .icon { width: 12px; height: 12px; }
+.sidebarPickerMenu { position: absolute; inset: auto 0 calc(100% + 5px); z-index: 10; display: grid; gap: 6px; padding: 8px;
+  border: 1px solid var(--cc-border-strong); border-radius: var(--cc-radius-popover); background: var(--cc-surface); box-shadow: var(--cc-shadow); }
+.sidebarPickerMenu input { min-width: 0; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-control); background: var(--cc-surface-2); color: var(--cc-text); font: inherit; font-size: 12px; }
+.sidebarPickerOptions { display: grid; gap: 2px; max-height: min(216px, 35vh); overflow-y: auto; overscroll-behavior: contain; }
+.sidebarPickerOptions button { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 13px; align-items: center; gap: 6px;
+  width: 100%; min-height: 32px; padding: 4px 6px; border: 0; border-radius: var(--cc-radius-option);
+  background: transparent; color: var(--cc-text); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.sidebarPickerOptions button:hover { background: var(--cc-surface-2); }
+.sidebarPickerOptions [aria-pressed='true'] { background: var(--cc-accent-soft); }
+.sidebarPickerOptions .tick { width: 13px; height: 13px; }
+.sidebarPickerRank, .sidebarNoAccounts { color: var(--cc-muted); font-size: 11px; }
+.sidebarNoAccounts { padding: 6px; }
+.sidebarPickerMain { color: var(--cc-accent); font-size: 11px; }
+.sidebarPickerMenu button:focus-visible {
+  outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: -2px;
+}
+/* The search field keeps a quiet light-grey focus cue instead of the near-white
+   accent ring, which used to be the brightest stroke inside the popover. */
+.sidebarPickerMenu input:focus-visible {
+  outline: none;
+  border-color: var(--cc-border-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc-muted) 18%, transparent);
+}
+.sidebarWindow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 36px; align-items: center; gap: 7px; font-size: 11px; line-height: 1.5; }
+.sidebarWindow > span { color: var(--cc-muted); white-space: nowrap; }
+.sidebarWindow > strong { text-align: right; font-family: var(--cc-number-font); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.sidebarWindow progress { display: block; flex: 1; min-width: 0; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 99px; background: var(--cc-track); }
+.sidebarWindow progress::-webkit-progress-bar { background: transparent; border-radius: 99px; }
+.sidebarWindow progress::-webkit-progress-value { background: var(--cc-progress, var(--cc-accent)); border-radius: 99px; }
+.sidebarWindow progress::-moz-progress-bar { background: var(--cc-progress, var(--cc-accent)); border-radius: 99px; }
+.sidebarWindow progress.high { --cc-progress: var(--cc-warning); }
+.sidebarWindow progress.limited { --cc-progress: var(--cc-danger); }
+.sidebarStatus { color: var(--cc-warning); font-size: 11px; }
+.sidebarHistory { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 33px; margin-top: 2px; padding: 0;
+  border: 0; border-top: 1px solid var(--cc-border); background: transparent; color: var(--cc-muted); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.sidebarHistory span { flex: 1; }
+.sidebarHistory > .icon:first-child { color: var(--cc-accent); }
+.sidebarHistory:hover { color: var(--cc-text); }
+.sidebarHistory:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 1px; border-radius: var(--cc-radius-small); }
+.sidebarIcon { display: grid; place-items: center; width: 36px; min-width: 36px; height: 36px; padding: 0; border-radius: var(--cc-radius-control); color: var(--cc-accent); }
+button.sidebarIcon { cursor: pointer; }
+button.sidebarIcon:hover { background: var(--cc-surface-2); border-color: var(--cc-accent); }
+button.sidebarIcon:focus-visible { outline: var(--cc-focus-width) solid var(--cc-accent); outline-offset: 2px; }
+.sidebarIcon .icon { width: 17px; height: 17px; }
+
+.sourceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--cc-muted);
+}
+
+.sourceTag {
+  padding: 1px 6px;
+  border-radius: var(--cc-radius-small);
+  background: var(--cc-surface-2);
+  border: 1px solid var(--cc-border);
+}
+
+.studioLink {
+  color: var(--cc-accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.studioLink:hover {
+  text-decoration: underline;
+}
+
+.calibrateBox {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--cc-radius-control);
+  background: var(--cc-surface-2);
+  border: 1px solid var(--cc-border);
+}
+
+.calibrateTitle {
+  font-size: 12px;
+  color: var(--cc-text);
+}
+
+.calibrateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calibrateField {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--cc-muted);
+}
+
+.calibrateField input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border-radius: var(--cc-radius-small);
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-surface);
+  color: var(--cc-text);
+  font-family: var(--cc-number-font);
+  font-size: 12px;
+}
+
+.calibrateActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
