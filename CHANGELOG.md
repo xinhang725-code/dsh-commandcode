@@ -2,6 +2,15 @@
 
 All notable changes to `dsh-commandcode` are documented in this file.
 
+## [0.1.1] - 2026-12-01
+
+### Added
+- Register Command Code (`dsh-commandcode`) and, when enabled, Command Code Free (`dsh-commandcode-free`) in DSH's configurable-provider directory (`ctx.llm.registerConfigurableProviders`) using the live Cordis Loader entry id (`ctx.fiber.entry?.options.id ?? 'commandcode'`), so Command Code appears directly inside DSH **Settings → Models (`设置 → 模型`)** with live API key status indicators.
+- Register the official `settings.models.provider-card` keyed slot inside **Settings → Models** to surface live route / plan / Free channel status and provide a one-click button to jump straight into the full **Command Code** settings section.
+
+### Fixed
+- Align `ctx.llm.registerModelDiscovery(settingsNs, ...)` with the live Loader entry namespace instead of the static plugin name `'llm-commandcode'`.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

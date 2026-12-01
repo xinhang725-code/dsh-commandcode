@@ -9,10 +9,14 @@ import {
   LlmError,
   resolveImageAttachmentAccess,
   type AdapterRegistrationHandle,
+  type DirectoryRegistrationHandle,
+  type LlmConfigurableProvider,
   type LlmModelDiscoveryRequest,
 } from '@deepseek-ai/dsh-llm'
 import { CommandCodeAdapter } from './adapter.ts'
 import {
+  DEFAULT_BASE_URL,
+  DEFAULT_FREE_BASE_URL,
   DISPLAY_NAME,
   PROVIDER_ID,
   FREE_DISPLAY_NAME,
@@ -33,7 +37,14 @@ import { CcUsageService, CcAccountManager, CcAccountsService } from './accounts.
 import { CcAnalyticsService } from './analytics.ts'
 import { UsageLedger } from './usage-ledger.ts'
 import { resolveActiveCcPlan } from './model-badge.ts'
-import { accountsOf, accountRefOf, PROFILE_ENTRY_ID, SETTINGS_NAMESPACE, ccRemote } from './contracts.ts'
+import {
+  accountsOf,
+  accountRefOf,
+  DEFAULT_ACCOUNT_REF,
+  PROFILE_ENTRY_ID,
+  SETTINGS_NAMESPACE,
+  ccRemote,
+} from './contracts.ts'
 import { ProxyTransport } from './transport.ts'
 import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
 
@@ -68,6 +79,15 @@ export const name = 'llm-commandcode'
 export const inject = ['llm']
 
 export const NS = SETTINGS_NAMESPACE
+
+const MODELS_DISPLAY_NAME = 'Command Code'
+const FREE_MODELS_DISPLAY_NAME = 'Command Code Free'
+const NATIVE_AUTH = Object.freeze({ env: Object.freeze([DEFAULT_ACCOUNT_REF, 'CMD_API_KEY']), oauth: false })
+
+function resolveSettingsNamespace(ctx: Context): string {
+  const id = (ctx as { fiber?: { entry?: { options?: { id?: unknown } } } }).fiber?.entry?.options?.id
+  return typeof id === 'string' && id.length > 0 ? id : PROFILE_ENTRY_ID
+}
 
 const LEGAL_API_KEY = /^[\x21-\x7E]+$/
 
@@ -141,6 +161,41 @@ export function apply(ctx: Context, raw?: CommandCodeConfig | LiveConfig): void 
     omitted: (ids: readonly string[]): void => {
       ctx.logger.warn(`llm-commandcode: gateway models with unusable declarations: ${ids.join(', ')}`)
     },
+  }
+
+  const settingsNs = resolveSettingsNamespace(ctx)
+  const directoryEntriesOf = (cfg: CommandCodeConfig): LlmConfigurableProvider[] => {
+    const entries: LlmConfigurableProvider[] = [{
+      provider: PROVIDER_ID,
+      displayName: MODELS_DISPLAY_NAME,
+      settingsNs,
+      settingsPath: [],
+      declared: false,
+      defaultBaseURL: DEFAULT_BASE_URL,
+      nativeAuth: NATIVE_AUTH,
+    }]
+    if (cfg.enabled && cfg.freeEnabled) {
+      entries.push({
+        provider: FREE_PROVIDER_ID,
+        displayName: FREE_MODELS_DISPLAY_NAME,
+        settingsNs,
+        settingsPath: [],
+        declared: false,
+        defaultBaseURL: DEFAULT_FREE_BASE_URL,
+        nativeAuth: NATIVE_AUTH,
+      })
+    }
+    return entries
+  }
+  const directoryKeyOf = (cfg: CommandCodeConfig): string => JSON.stringify([cfg.enabled, cfg.freeEnabled])
+  let directoryKey = directoryKeyOf(current())
+  let directoryRegistration: DirectoryRegistrationHandle | undefined
+  if (typeof ctx.llm.registerConfigurableProviders === 'function') {
+    try {
+      directoryRegistration = ctx.llm.registerConfigurableProviders(directoryEntriesOf(current()))
+    } catch (error: unknown) {
+      ctx.logger.error(`llm-commandcode: not registering configurable providers (${String(error)})`)
+    }
   }
 
   let registration: AdapterRegistrationHandle | undefined
@@ -275,8 +330,17 @@ export function apply(ctx: Context, raw?: CommandCodeConfig | LiveConfig): void 
     accountManager.capture()
     const visibility = pickerVisibilityOf()
     const nextRetryPolicy = retryPolicyOf()
+    const nextDirectoryKey = directoryKeyOf(cfg)
     const visibilityChanged = pickerVisibility !== visibility
     const retryPolicyChanged = retryPolicyKey !== nextRetryPolicy
+    if (nextDirectoryKey !== directoryKey) {
+      directoryKey = nextDirectoryKey
+      try {
+        directoryRegistration?.replace(directoryEntriesOf(cfg))
+      } catch (error: unknown) {
+        ctx.logger.error(`llm-commandcode: could not update configurable providers (${String(error)})`)
+      }
+    }
     if (visibilityChanged) {
       pickerVisibility = visibility
       refreshPickers()
@@ -330,7 +394,7 @@ export function apply(ctx: Context, raw?: CommandCodeConfig | LiveConfig): void 
 
   let undiscover: () => void = () => {}
   try {
-    undiscover = ctx.llm.registerModelDiscovery(name, async (request: LlmModelDiscoveryRequest, signal?: AbortSignal) => {
+    undiscover = ctx.llm.registerModelDiscovery(settingsNs, async (request: LlmModelDiscoveryRequest, signal?: AbortSignal) => {
       if (request.provider !== PROVIDER_ID && request.provider !== FREE_PROVIDER_ID
         && !isOfficialEndpoint(request.baseURL)) {
         throw new LlmError(
@@ -349,7 +413,7 @@ export function apply(ctx: Context, raw?: CommandCodeConfig | LiveConfig): void 
       return discoverCatalogModels(catalogs.forConfig(cfg, source), signal)
     })
   } catch (error: unknown) {
-    ctx.logger.error(`llm-commandcode: not registering model discovery for "${name}" (${String(error)})`)
+    ctx.logger.error(`llm-commandcode: not registering model discovery for "${settingsNs}" (${String(error)})`)
   }
 
   ctx.effect(() => () => {
@@ -357,6 +421,8 @@ export function apply(ctx: Context, raw?: CommandCodeConfig | LiveConfig): void 
     registration = undefined
     freeRegistration?.()
     freeRegistration = undefined
+    directoryRegistration?.()
+    directoryRegistration = undefined
     undiscover()
     return Promise.all([adapter.dispose(), freeAdapter.dispose()]).then(() => {})
   })

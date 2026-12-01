@@ -521,6 +521,13 @@ export declare const en: {
     aboutLastRefresh: string;
     aboutEntryValue: string;
     aboutEntryHidden: string;
+    modelsCardOpenSettings: string;
+    modelsCardDisabled: string;
+    modelsCardMainReady: string;
+    modelsCardMainMissing: string;
+    modelsCardFreeReady: string;
+    modelsCardFreeMissing: string;
+    modelsCardFreeCustom: string;
 };
 /** Chinese copy; the key set mirrors {@link en}. */
 export declare const zh: typeof en;

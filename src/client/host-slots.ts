@@ -6,6 +6,26 @@
  * without depending on unpublished host UI packages.
  */
 
+/** Directory entry passed to the host `settings.models.provider-card` keyed slot. */
+export interface ModelsProviderDirectoryEntry {
+  readonly provider: string
+  readonly displayName: string
+  readonly settingsNs: string
+  readonly settingsPath: readonly string[]
+  readonly active: boolean
+  readonly declared?: boolean
+  readonly defaultBaseURL?: string
+  readonly baseURLEnv?: readonly string[]
+  readonly error?: string
+}
+
+/** Owner props delivered by `@deepseek-ai/dsh-client-ui-settings-models` to `settings.models.provider-card`. */
+export interface ModelsProviderCardOwnerProps {
+  readonly provider: ModelsProviderDirectoryEntry
+  readonly configured: boolean
+  readonly keyConfigured: boolean
+}
+
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface SlotMap {
     /** Central panel selected by the matching sidebar entry id. */
@@ -25,6 +45,15 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
       scope: 'root'
       owner: { size?: number }
     }
+    /**
+     * One provider card's adapter extension area inside Settings → Models,
+     * dispatched with `entryKey = settingsNs`.
+     */
+    'settings.models.provider-card': {
+      kind: 'keyed'
+      scope: 'root'
+      owner: ModelsProviderCardOwnerProps
+    }
   }
 }
 
@@ -36,6 +65,12 @@ export const SETTINGS_SECTION_ID = 'commandcode'
 
 /** Host slot that supplies a settings-section nav glyph (DSH 0.2.2+). */
 export const SETTINGS_SECTION_ICON_SLOT = 'settings.section.icon'
+
+/** Host keyed slot inside Settings → Models provider cards (entryKey = settingsNs). */
+export const SETTINGS_MODELS_PROVIDER_CARD_SLOT = 'settings.models.provider-card'
+
+/** Host slot whose store seat owns the settings dialog section state. */
+export const SIDEBAR_SETTINGS_SLOT = 'sidebar.settings'
 
 /** Directly below the plugin market (order 1) and above Scheduled tasks (order 10). */
 export const PAGE_SIDEBAR_ORDER = 2

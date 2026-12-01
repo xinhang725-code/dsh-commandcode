@@ -9,7 +9,7 @@
  */
 export declare const CLIENT_BUILD_INFO: {
     readonly packageName: "dsh-commandcode";
-    readonly version: "0.1.0";
+    readonly version: "0.1.1";
     readonly minHost: "0.2.1-rc.5";
     readonly build: "esbuild + lightningcss";
 };

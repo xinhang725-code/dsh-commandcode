@@ -9,7 +9,7 @@
  */
 export const CLIENT_BUILD_INFO = {
   packageName: 'dsh-commandcode',
-  version: '0.1.0',
+  version: '0.1.1',
   minHost: '0.2.1-rc.5',
   build: 'esbuild + lightningcss',
 } as const

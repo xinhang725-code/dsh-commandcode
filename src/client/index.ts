@@ -27,8 +27,15 @@ import { CcRowIcon } from './CcMark.tsx'
 import { CcPage } from './pages/Page.tsx'
 import { setPageTab } from './pages/nav.ts'
 import type { PageInjected, PageReaders, PageTab } from './pages/types.ts'
-import { PAGE_PANEL_ID, PAGE_SIDEBAR_ORDER, SETTINGS_SECTION_ID, type CcLayoutService } from './host-slots.ts'
+import {
+  PAGE_PANEL_ID,
+  PAGE_SIDEBAR_ORDER,
+  SETTINGS_MODELS_PROVIDER_CARD_SLOT,
+  SETTINGS_SECTION_ID,
+  type CcLayoutService,
+} from './host-slots.ts'
 import { installSettingsNavIcon } from './settings-nav-icon.tsx'
+import { ModelsProviderCard, openCommandCodeSettingsSection } from './ModelsProviderCard.tsx'
 import { ModelLabel } from './ModelLabel.tsx'
 import { createSharedModelCatalog, type SharedModelCatalog } from './model-catalog-store.ts'
 import { createSharedUsageStore, type SharedUsageStore } from './usage-store.ts'
@@ -178,6 +185,16 @@ function mountSettings(ctx: ClientContext, scope: ConfigForm<CommandCodeSettings
     label: () => t('nav'),
     inject: injected,
   }, CommandCodeSection))
+
+  ctx.effect(() => ctx.slots.inject(SETTINGS_MODELS_PROVIDER_CARD_SLOT, () => ctx.slots.register({
+    name: SETTINGS_MODELS_PROVIDER_CARD_SLOT,
+    key: PROFILE_ENTRY_ID,
+    inject: () => ({
+      settings: scope,
+      t,
+      openSettings: () => openCommandCodeSettingsSection(ctx, () => t('nav')),
+    }),
+  }, ModelsProviderCard)), 'llm-commandcode: models provider card slot')
 }
 
 function createPageReaders(

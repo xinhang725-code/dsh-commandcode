@@ -1,6 +1,6 @@
 {
   "name": "dsh-commandcode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Command Code model provider, free-model routing, quota telemetry and settings UI for DeepSeek Harness",
   "author": "xinhang725-code",
   "homepage": "https://github.com/xinhang725-code/dsh-commandcode#readme",

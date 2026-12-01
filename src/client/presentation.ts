@@ -522,6 +522,13 @@ export const en = {
   aboutLastRefresh: 'Last refresh',
   aboutEntryValue: 'sidebar.panellist · order 2',
   aboutEntryHidden: 'off · enable it in settings',
+  modelsCardOpenSettings: 'Open Command Code settings',
+  modelsCardDisabled: 'Disabled · models are hidden from the model picker',
+  modelsCardMainReady: 'Main route ready · {plan} · {count} account(s)',
+  modelsCardMainMissing: 'No API key configured · add a Studio key in Command Code settings',
+  modelsCardFreeReady: 'Free channel (:free) · up to {limit} req/UTC day per account',
+  modelsCardFreeMissing: 'Free channel (:free) · add a Studio API key to use official :free models',
+  modelsCardFreeCustom: 'Free channel (:free) · custom endpoint active',
 }
 
 /** Chinese copy; the key set mirrors {@link en}. */
@@ -1044,6 +1051,13 @@ export const zh: typeof en = {
   aboutLastRefresh: '最近刷新',
   aboutEntryValue: 'sidebar.panellist · order 2',
   aboutEntryHidden: '已关闭 · 可在设置中开启',
+  modelsCardOpenSettings: '前往 Command Code 设置',
+  modelsCardDisabled: '已停用 · 模型不会出现在模型选择器中',
+  modelsCardMainReady: '主路由已就绪 · {plan} · {count} 个账号',
+  modelsCardMainMissing: '未配置 API Key · 请在 Command Code 设置中添加密钥',
+  modelsCardFreeReady: '免费通道 (:free) · 每账号每日 {limit} 次免费请求',
+  modelsCardFreeMissing: '免费通道 (:free) · 添加 Studio API Key 后即可使用官方 :free 模型',
+  modelsCardFreeCustom: '免费通道 (:free) · 自定义免费端点已就绪',
 }
 
 /** Every copy key this page's dictionaries must supply. */

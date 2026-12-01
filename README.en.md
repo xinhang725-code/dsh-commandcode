@@ -31,10 +31,10 @@ A full-featured **Command Code** provider plugin for [DeepSeek Harness (DSH)](ht
 Install directly from the pinned GitHub Release tarball via DSH CLI:
 
 ```bash
-dsh plugin add https://github.com/xinhang725-code/dsh-commandcode/releases/download/v0.1.0/dsh-commandcode-0.1.0.tgz
+dsh plugin add https://github.com/xinhang725-code/dsh-commandcode/releases/download/v0.1.1/dsh-commandcode-0.1.1.tgz
 ```
 
-Or select `dsh-commandcode-0.1.0.tgz` from [GitHub Releases](https://github.com/xinhang725-code/dsh-commandcode/releases) inside DSH Settings → Plugins → Install from file.
+Or select `dsh-commandcode-0.1.1.tgz` from [GitHub Releases](https://github.com/xinhang725-code/dsh-commandcode/releases) inside DSH Settings → Plugins → Install from file.
 
 For headless DSH deployments, see [`examples/headless.patch.yml`](examples/headless.patch.yml) and set `COMMAND_CODE_API_KEY` (or `CMD_API_KEY`).
 

@@ -87,6 +87,9 @@ try {
   const adapterEntry = ctx.loader.resolve(adapterId)
   assert.ok(adapterEntry.fiber, 'the installed adapter must mount')
   assert.deepEqual(ctx.llm.listProviders().map(provider => provider.id).sort(), ['dsh-commandcode', 'dsh-commandcode-free'])
+  const configurable = ctx.llm.listConfigurableProviders()
+  assert.deepEqual(configurable.map(entry => entry.provider).sort(), ['dsh-commandcode', 'dsh-commandcode-free'])
+  assert.ok(configurable.every(entry => entry.settingsNs === adapterEntry.options.id), JSON.stringify(configurable))
 
   const freeModels = await ctx.llm.listModels('dsh-commandcode-free')
   assert.ok(freeModels.some(model => model.id === 'recursive/flint-v1.0:free'), 'free route must expose :free model')
@@ -140,7 +143,8 @@ try {
 
   await adapterEntry.fiber.dispose()
   assert.deepEqual(ctx.llm.listProviders(), [])
-  console.log('PASS: installed package resolution, dual catalogs/routes, :free & paid streaming, ZDR header, attribution, ledger persistence, unload')
+  assert.deepEqual(ctx.llm.listConfigurableProviders(), [])
+  console.log('PASS: installed package resolution, configurable directory, dual catalogs/routes, :free & paid streaming, ZDR header, attribution, ledger persistence, unload')
 } finally {
   await ctx.fiber.dispose()
   globalThis.fetch = previous.fetch

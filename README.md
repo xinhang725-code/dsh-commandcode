@@ -33,10 +33,10 @@
 ### 方式一：通过 DSH CLI 或 GitHub Release 安装（推荐）
 
 ```bash
-dsh plugin add https://github.com/xinhang725-code/dsh-commandcode/releases/download/v0.1.0/dsh-commandcode-0.1.0.tgz
+dsh plugin add https://github.com/xinhang725-code/dsh-commandcode/releases/download/v0.1.1/dsh-commandcode-0.1.1.tgz
 ```
 
-或在 DSH「设置 → 插件 → 本地安装」中选择 [GitHub Releases](https://github.com/xinhang725-code/dsh-commandcode/releases) 或仓库根目录的 `dsh-commandcode-0.1.0.tgz`。
+或在 DSH「设置 → 插件 → 本地安装」中选择 [GitHub Releases](https://github.com/xinhang725-code/dsh-commandcode/releases) 或仓库根目录的 `dsh-commandcode-0.1.1.tgz`。
 
 ### 方式二：无头 / 配置文件接入
 
